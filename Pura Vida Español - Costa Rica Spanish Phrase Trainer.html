@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pura Vida Español — Costa Rica Phrase Trainer</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            jungle: {
+              900: '#0F2A22',
+              800: '#163D31',
+              700: '#1F5142',
+              600: '#2A6B57',
+              100: '#E3EFEA',
+              50: '#F2F8F5',
+            },
+            terra: {
+              600: '#C44D34',
+              500: '#DC6146',
+              400: '#E67D65',
+              100: '#FCECE8',
+            },
+            sand: {
+              50: '#FAF8F5',
+              100: '#F2EDE6',
+              200: '#E6DDD1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 3D Flashcard Flip Utilities */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Subtle scrollbar for tables/lists */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EDE6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8BCAE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A99B8A;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-sand-50 text-jungle-900 min-h-screen flex flex-col antialiased selection:bg-terra-100 selection:text-terra-600">
+
+  <!-- Top Header / Stats Bar -->
+  <header class="bg-jungle-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-terra-500 flex items-center justify-center shadow-inner shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3 4-7 6-7 11a7 7 0 0014 0c0-5-4-7-7-11z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v9m0-5l3-3m-3 5l-3-2" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg leading-tight tracking-tight">Pura Vida Español</h1>
+            <p class="text-xs text-jungle-100/80">Everyday Costa Rica &amp; Tico Phrase Trainer</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Stats Pills -->
+      <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-0.5 sm:pb-0">
+        <div class="flex items-center gap-1.5 bg-jungle-800/90 border border-jungle-700/80 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap" title="Daily practice streak">
+          <span class="text-base leading-none">🔥</span>
+          <span id="stat-streak" class="font-bold text-white">0</span>
+          <span class="text-jungle-100/80">day streak</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-jungle-800/90 border border-jungle-700/80 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap" title="Flashcards mastered">
+          <span class="text-base leading-none">✅</span>
+          <span id="stat-mastered" class="font-bold text-white">0</span>
+          <span class="text-jungle-100/80">/ <span id="stat-total">0</span> mastered</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-jungle-800/90 border border-jungle-700/80 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap" title="Correct conversational drill replies">
+          <span class="text-base leading-none">💬</span>
+          <span id="stat-drill-score" class="font-bold text-white">0</span>
+          <span class="text-jungle-100/80">drill pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-jungle-800/70 border-t border-jungle-700/60" aria-label="App modes">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto">
+        <button data-tab="flashcards" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap focus:outline-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+          Flashcards
+        </button>
+        <button data-tab="drills" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap focus:outline-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Daily Drills
+        </button>
+        <button data-tab="phrasebook" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap focus:outline-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Phrasebook
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-jungle-900 text-white px-4 py-3 rounded-xl shadow-xl border border-jungle-700 text-sm font-medium animate-fade-in-up" role="status" aria-live="polite">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg"></span>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: FLASHCARDS
+         ========================================== -->
+    <section id="view-flashcards" class="space-y-6 animate-fade-in-up">
+      <!-- Category Filters + Shuffle -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="fc-categories" class="flex flex-wrap items-center gap-2">
+          <!-- Populated by JS -->
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-shuffle" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sand-200 text-jungle-900 text-xs sm:text-sm font-semibold hover:bg-sand-100 active:scale-95 transition shadow-sm">
+            <svg class="w-4 h-4 text-terra-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 7m0 0l3 7h4m-4-7l3-7h4M4 20h4l1.5-3.5"/></svg>
+            Shuffle
+          </button>
+          <button id="btn-reset-deck" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sand-200 text-jungle-700 text-xs sm:text-sm font-medium hover:bg-sand-100 active:scale-95 transition shadow-sm" title="Reset mastered status for all cards">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Deck Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-medium mb-2">
+          <span class="text-jungle-800">Category Progress: <strong id="fc-progress-label" class="text-jungle-900">0 of 0 mastered</strong></span>
+          <span id="fc-card-counter" class="text-jungle-700/80 font-semibold">Card 1 / 1</span>
+        </div>
+        <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
+          <div id="fc-progress-bar" class="h-full bg-gradient-to-r from-jungle-600 to-terra-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage -->
+      <div class="perspective-1000 max-w-2xl mx-auto">
+        <div id="flashcard-inner" class="relative w-full min-h-[340px] sm:min-h-[370px] transform-style-3d cursor-pointer select-none" role="button" tabindex="0" aria-label="Flashcard. Click or press Space to flip.">
+          
+          <!-- FRONT -->
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-sand-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span id="fc-category-tag" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-jungle-100 text-jungle-800">
+                Everyday &amp; Tico
+              </span>
+              <span id="fc-mastered-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                ✓ Mastered
+              </span>
+            </div>
+
+            <div class="text-center my-6 space-y-4">
+              <p id="fc-spanish" class="font-display font-extrabold text-3xl sm:text-4xl text-jungle-900 tracking-tight leading-snug">
+                ¡Pura vida!
+              </p>
+              <p id="fc-phonetic" class="text-sm text-jungle-700/70 italic font-medium">
+                (POO-rah VEE-dah)
+              </p>
+              <div>
+                <button id="fc-audio-front" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-terra-100 text-terra-600 hover:bg-terra-500 hover:text-white font-semibold text-sm transition active:scale-95">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                  Listen
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-jungle-700/60 font-medium flex items-center justify-center gap-1.5">
+              <span>Tap card or press</span>
+              <kbd class="px-1.5 py-0.5 rounded bg-sand-100 border border-sand-200 text-jungle-800 font-mono text-[11px]">Space</kbd>
+              <span>to reveal meaning</span>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-jungle-900 text-white rounded-3xl border border-jungle-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-jungle-800 text-jungle-100">
+                Meaning &amp; Usage
+              </span>
+              <button id="fc-audio-back" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-jungle-800 hover:bg-terra-500 text-white text-xs font-semibold transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+                Replay
+              </button>
+            </div>
+
+            <div class="space-y-4 my-4">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-terra-400 font-bold mb-1">English Translation</p>
+                <p id="fc-english" class="font-display font-bold text-2xl sm:text-3xl leading-snug">
+                  Hello / Goodbye / Everything is great!
+                </p>
+              </div>
+
+              <div class="bg-jungle-800/70 rounded-2xl p-3.5 border border-jungle-700/60">
+                <p class="text-[11px] uppercase tracking-wider text-jungle-100/70 font-semibold mb-0.5">Literal Meaning</p>
+                <p id="fc-literal" class="text-sm text-jungle-50 font-medium">
+                  "Pure life"
+                </p>
+              </div>
+
+              <div class="bg-terra-500/15 rounded-2xl p-3.5 border border-terra-400/30">
+                <p class="text-[11px] uppercase tracking-wider text-terra-400 font-bold mb-0.5">🌴 Tico Cultural Tip</p>
+                <p id="fc-tip" class="text-sm text-jungle-50/95 leading-relaxed">
+                  Costa Rica's signature phrase. Use it as a greeting, farewell, thank you, or response to "how are you?"
+                </p>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-jungle-100/60">
+              Tap anywhere on card to flip back
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <button id="btn-prev" class="px-4 py-2.5 rounded-xl bg-white border border-sand-200 text-jungle-800 font-semibold text-sm hover:bg-sand-100 active:scale-95 transition shadow-sm">
+            ← Prev
+          </button>
+          <button id="btn-next" class="px-4 py-2.5 rounded-xl bg-white border border-sand-200 text-jungle-800 font-semibold text-sm hover:bg-sand-100 active:scale-95 transition shadow-sm">
+            Next →
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button id="btn-learning" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-200 font-bold text-sm hover:bg-amber-200 active:scale-95 transition shadow-sm">
+            <span>↺</span> Still Learning
+          </button>
+          <button id="btn-got-it" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-jungle-700 text-white font-bold text-sm hover:bg-jungle-800 active:scale-95 transition shadow-md">
+            <span>✓</span> Got It!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: DAILY CONVERSATIONAL DRILLS
+         ========================================== -->
+    <section id="view-drills" class="hidden space-y-6 animate-fade-in-up">
+      <!-- Scenario Selector Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="drill-scenarios-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Active Drill Chat Box -->
+      <div class="bg-white rounded-3xl border border-sand-200 shadow-lg overflow-hidden">
+        <!-- Drill Header -->
+        <div class="bg-jungle-50 border-b border-sand-200 px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-terra-600" id="drill-scene-label">Scenario 1</p>
+            <h2 class="font-display font-bold text-lg text-jungle-900" id="drill-scene-title">Taking an Uber / DiDi in San José</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="drill-step-indicator" class="text-xs font-semibold px-3 py-1 rounded-full bg-white border border-sand-200 text-jungle-800">
+              Turn 1 of 3
+            </span>
+            <button id="btn-restart-drill" class="text-xs font-semibold text-terra-600 hover:underline">
+              Restart
+            </button>
+          </div>
+        </div>
+
+        <!-- Dialogue History -->
+        <div id="drill-transcript" class="p-5 sm:p-6 space-y-4 max-h-[340px] overflow-y-auto bg-sand-50/50">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Response Options Area -->
+        <div id="drill-options-area" class="p-5 sm:p-6 border-t border-sand-200 bg-white space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-jungle-700/80">Choose the most natural reply:</p>
+          <div id="drill-options-list" class="grid grid-cols-1 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <div id="drill-feedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed border animate-fade-in-up">
+            <!-- Populated by JS -->
+          </div>
+          <div class="flex justify-end pt-1">
+            <button id="btn-drill-next" class="hidden px-5 py-2.5 rounded-xl bg-jungle-700 text-white font-bold text-sm hover:bg-jungle-800 active:scale-95 transition shadow-md">
+              Continue Dialogue →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: QUICK REFERENCE PHRASEBOOK
+         ========================================== -->
+    <section id="view-phrasebook" class="hidden space-y-5 animate-fade-in-up">
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-jungle-700/50 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <input id="pb-search" type="search" placeholder="Search Spanish, English, or Tico tips (e.g., tuanis, soda, cuenta)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sand-50 border border-sand-200 text-sm text-jungle-900 placeholder:text-jungle-700/50 focus:outline-none focus:ring-2 focus:ring-jungle-600 focus:border-transparent" />
+        </div>
+        <select id="pb-category" class="px-4 py-2.5 rounded-xl bg-sand-50 border border-sand-200 text-sm font-medium text-jungle-900 focus:outline-none focus:ring-2 focus:ring-jungle-600">
+          <!-- Populated by JS -->
+        </select>
+      </div>
+
+      <!-- Phrasebook Table -->
+      <div class="bg-white rounded-3xl border border-sand-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-jungle-50 border-b border-sand-200 text-[11px] uppercase tracking-wider text-jungle-800 font-bold">
+                <th class="py-3.5 px-4 sm:px-5 w-12 text-center">Audio</th>
+                <th class="py-3.5 px-4 sm:px-5">Spanish Phrase</th>
+                <th class="py-3.5 px-4 sm:px-5">English Meaning</th>
+                <th class="py-3.5 px-4 sm:px-5 hidden md:table-cell">Category</th>
+                <th class="py-3.5 px-4 sm:px-5 text-center w-24">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pb-tbody" class="divide-y divide-sand-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="pb-empty" class="hidden py-12 text-center text-jungle-700/70 text-sm">
+          No phrases match your search. Try clearing the filter.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-sand-200 bg-white/60 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-jungle-700/75">
+      <p>Built for everyday life in Costa Rica · Progress saved locally in your browser.</p>
+      <p id="voice-status" class="font-medium text-jungle-800/80">Audio: Web Speech API</p>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       APPLICATION LOGIC & DATA
+       ========================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. DATA: COSTA RICA & STANDARD SPANISH PHRASES
+    // ---------------------------------------------------------
+    const CATEGORIES = [
+      'All',
+      'Everyday & Tico',
+      'Ordering Food',
+      'Ride-Hailing & Directions',
+      'Work & Small Talk'
+    ];
+
+    const PHRASES = [
+      {
+        id: 'p1',
+        category: 'Everyday & Tico',
+        spanish: '¡Pura vida!',
+        phonetic: 'POO-rah VEE-dah',
+        english: 'Hello / Goodbye / Everything is great!',
+        literal: 'Pure life',
+        tip: 'Costa Rica’s iconic greeting, farewell, thank-you, and answer to "¿Cómo está?". You’ll hear it everywhere from La Uruca to Tamarindo.'
+      },
+      {
+        id: 'p2',
+        category: 'Everyday & Tico',
+        spanish: 'Con mucho gusto',
+        phonetic: 'kohn MOO-choh GOOS-toh',
+        english: 'My pleasure / You’re very welcome',
+        literal: 'With much pleasure',
+        tip: 'Ticos almost always say "Con mucho gusto" (or simply "Con gusto") instead of "De nada". It sounds warm and polite.'
+      },
+      {
+        id: 'p3',
+        category: 'Everyday & Tico',
+        spanish: '¡Qué tuanis!',
+        phonetic: 'keh TWAH-nees',
+        english: 'How cool! / Awesome!',
+        literal: 'Slang (possibly from "too nice")',
+        tip: 'One of the most loved Tico words. Use it to describe good weather, a great restaurant, or a nice person.'
+      },
+      {
+        id: 'p4',
+        category: 'Everyday & Tico',
+        spanish: '¿Todo bien?',
+        phonetic: 'TOH-doh byehn',
+        english: 'Everything good?',
+        literal: 'All good?',
+        tip: 'A super common casual greeting among neighbors, security guards, and coworkers. Reply "Todo bien, pura vida."'
+      },
+      {
+        id: 'p5',
+        category: 'Everyday & Tico',
+        spanish: 'Ahorita',
+        phonetic: 'ah-oh-REE-tah',
+        english: 'In a little while / Right now (context!)',
+        literal: 'Little now',
+        tip: 'In Costa Rica, "ahorita" can mean right now, in 20 minutes, or later today. Always confirm if time matters!'
+      },
+      {
+        id: 'p6',
+        category: 'Everyday & Tico',
+        spanish: 'Mae',
+        phonetic: 'MAH-eh',
+        english: 'Dude / Buddy / Friend',
+        literal: 'Tico slang',
+        tip: 'Used constantly among friends (like "bro" or "mate"). Avoid using it with bosses, elders, or strangers in formal settings.'
+      },
+      {
+        id: 'p7',
+        category: 'Everyday & Tico',
+        spanish: 'Con permiso',
+        phonetic: 'kohn pehr-MEE-soh',
+        english: 'Excuse me (passing by / entering)',
+        literal: 'With permission',
+        tip: 'Say this when squeezing past someone on a sidewalk, entering a room, or walking past someone eating.'
+      },
+      {
+        id: 'p8',
+        category: 'Everyday & Tico',
+        spanish: '¡Buen provecho!',
+        phonetic: 'bwehn proh-BEH-choh',
+        english: 'Enjoy your meal!',
+        literal: 'Good benefit/profit',
+        tip: 'Very common in Costa Rica—people say it even to strangers at nearby tables when they walk into a soda or restaurant.'
+      },
+      {
+        id: 'p9',
+        category: 'Ordering Food',
+        spanish: '¿Me trae un casado, por favor?',
+        phonetic: 'meh TRAH-eh oon kah-SAH-doh pohr fah-BOHR',
+        english: 'Could you bring me a casado, please?',
+        literal: 'Do you bring me a "married man", please?',
+        tip: 'A "casado" is the classic Costa Rican lunch plate: rice, beans, plantains, salad, tortillas, and your choice of meat or fish.'
+      },
+      {
+        id: 'p10',
+        category: 'Ordering Food',
+        spanish: 'Vamos a una soda',
+        phonetic: 'BAH-mohs ah OO-nah SOH-dah',
+        english: 'Let’s go to a local diner',
+        literal: 'Let’s go to a soda',
+        tip: 'In Costa Rica, a "soda" is a small, family-run traditional eatery serving affordable casados, gallo pinto, and fresh batidos.'
+      },
+      {
+        id: 'p11',
+        category: 'Ordering Food',
+        spanish: 'Un fresco de cas en agua',
+        phonetic: 'oon FREHS-koh deh kahs ehn AH-gwah',
+        english: 'A cas fruit juice blended with water',
+        literal: 'A fresh of cas in water',
+        tip: 'Cas is a tangy Costa Rican guava-like fruit. You’ll usually be asked "en agua o en leche?" (with water or milk?).'
+      },
+      {
+        id: 'p12',
+        category: 'Ordering Food',
+        spanish: 'La cuenta, por favor',
+        phonetic: 'lah KWEHN-tah pohr fah-BOHR',
+        english: 'The bill / check, please',
+        literal: 'The account, please',
+        tip: 'Note: sit-down restaurants in Costa Rica automatically include a 10% service fee ("impuesto de servicio") on the bill.'
+      },
+      {
+        id: 'p13',
+        category: 'Ordering Food',
+        spanish: '¿Tienen sin chile / sin picante?',
+        phonetic: 'TYEH-nehn seen CHEE-leh / seen pee-KAHN-teh',
+        english: 'Do you have it without spice?',
+        literal: 'Do you have without chili?',
+        tip: 'Traditional Tico food is mild and savory, not spicy—Chilero sauce is usually served on the side.'
+      },
+      {
+        id: 'p14',
+        category: 'Ordering Food',
+        spanish: '¿Me lo pone para llevar?',
+        phonetic: 'meh loh POH-neh PAH-rah yeh-BAHR',
+        english: 'Could you pack it to go?',
+        literal: 'Do you put it for me to carry?',
+        tip: 'Handy at sodas and bakeries when you want takeaway ("para llevar") instead of eating there ("para comer aquí").'
+      },
+      {
+        id: 'p15',
+        category: 'Ride-Hailing & Directions',
+        spanish: 'Aquí está bien, gracias',
+        phonetic: 'ah-KEE ehs-TAH byehn GRAH-syahs',
+        english: 'Right here is fine, thank you',
+        literal: 'Here is good, thanks',
+        tip: 'Essential for Uber or DiDi drivers when you’re pulling up to your condo gate or office building.'
+      },
+      {
+        id: 'p16',
+        category: 'Ride-Hailing & Directions',
+        spanish: '¿Puede dejarme en la esquina?',
+        phonetic: 'PWEH-deh deh-HAHR-meh ehn lah ehs-KEE-nah',
+        english: 'Can you drop me off at the corner?',
+        literal: 'Can you leave me on the corner?',
+        tip: 'Great when traffic is backed up in San José and it’s quicker to walk the last few meters.'
+      },
+      {
+        id: 'p17',
+        category: 'Ride-Hailing & Directions',
+        spanish: 'Siga directo cien metros',
+        phonetic: 'SEE-gah dee-REHK-toh syehn MEH-trohs',
+        english: 'Go straight ahead 100 meters',
+        literal: 'Continue direct one hundred meters',
+        tip: 'In Costa Rica, "100 metros" equals roughly one city block, even if the block is shorter or longer!'
+      },
+      {
+        id: 'p18',
+        category: 'Ride-Hailing & Directions',
+        spanish: 'Hay mucha presa hoy',
+        phonetic: 'eye MOO-chah PREH-sah ohy',
+        english: 'There’s a lot of traffic today',
+        literal: 'There is a lot of dam/jam today',
+        tip: 'Ticos call a traffic jam a "presa". It’s the #1 small-talk opener with Uber drivers in the Central Valley.'
+      },
+      {
+        id: 'p19',
+        category: 'Ride-Hailing & Directions',
+        spanish: '¿Acepta tarjeta o solo efectivo?',
+        phonetic: 'ah-SEHP-tah tahr-HEH-tah oh SOH-loh eh-fehk-TEE-boh',
+        english: 'Do you accept card or only cash?',
+        literal: 'Accept card or only cash?',
+        tip: 'Also useful to ask about "SINPE Móvil"—Costa Rica’s instant bank-to-bank phone transfer system.'
+      },
+      {
+        id: 'p20',
+        category: 'Work & Small Talk',
+        spanish: 'Mucho gusto en conocerlo',
+        phonetic: 'MOO-choh GOOS-toh ehn koh-noh-SEHR-loh',
+        english: 'Nice to meet you (formal)',
+        literal: 'Much pleasure in knowing you',
+        tip: 'Use "usted" forms (conocerlo / usted) in Costa Rica—Ticos use "usted" far more often than other countries, even among friends.'
+      },
+      {
+        id: 'p21',
+        category: 'Work & Small Talk',
+        spanish: '¿Cómo le va?',
+        phonetic: 'KOH-moh leh BAH',
+        english: 'How is it going?',
+        literal: 'How does it go for you?',
+        tip: 'Warm and polite for colleagues, neighbors, and building security. Answer: "Muy bien, gracias, ¿y usted?"'
+      },
+      {
+        id: 'p22',
+        category: 'Work & Small Talk',
+        spanish: 'Estoy aprendiendo español',
+        phonetic: 'ehs-TOHY ah-prehn-DYEHN-doh ehs-pah-NYOHL',
+        english: 'I’m learning Spanish',
+        literal: 'I am learning Spanish',
+        tip: 'Saying this with a smile immediately puts people at ease and encourages them to speak a bit slower.'
+      },
+      {
+        id: 'p23',
+        category: 'Work & Small Talk',
+        spanish: '¿Me lo repite más despacio, por favor?',
+        phonetic: 'meh loh reh-PEE-teh mahs dehs-PAH-syoh pohr fah-BOHR',
+        english: 'Could you repeat that more slowly, please?',
+        literal: 'Do you repeat it to me more slowly, please?',
+        tip: 'Super polite and crystal clear whenever someone speaks quickly.'
+      },
+      {
+        id: 'p24',
+        category: 'Work & Small Talk',
+        spanish: '¡Qué dicha!',
+        phonetic: 'keh DEE-chah',
+        english: 'I’m so glad! / What good news!',
+        literal: 'What fortune/happiness!',
+        tip: 'A classic Tico reaction when someone shares good news (like finishing a project or surviving the presa).'
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. DATA: MULTI-TURN CONVERSATIONAL DRILLS
+    // ---------------------------------------------------------
+    const DRILLS = [
+      {
+        id: 'd1',
+        icon: '🚗',
+        title: 'Uber / DiDi in San José',
+        subtitle: 'Greeting, traffic small talk & drop-off',
+        turns: [
+          {
+            speaker: 'Driver (Carlos)',
+            spanish: '¡Buenas! ¿Para La Uruca, verdad? ¿Cómo le va?',
+            english: 'Hi! Headed to La Uruca, right? How’s it going?',
+            options: [
+              {
+                text: 'Sí, para La Uruca. Todo bien, pura vida. ¿Y usted?',
+                correct: true,
+                explanation: 'Spot on! Polite "usted" form paired with "todo bien, pura vida" sounds completely natural in Costa Rica.'
+              },
+              {
+                text: 'No quiero hablar ahora, maneja rápido.',
+                correct: false,
+                explanation: 'That sounds blunt and rude ("I don’t want to talk, drive fast"). Ticos value warm, friendly greetings.'
+              },
+              {
+                text: 'La cuenta, por favor.',
+                correct: false,
+                explanation: '"La cuenta, por favor" means "The bill, please"—use that at a restaurant or soda, not in a ride-share!'
+              }
+            ]
+          },
+          {
+            speaker: 'Driver (Carlos)',
+            spanish: 'Pura vida, gracias. ¡Uy, hoy hay mucha presa por la pista!',
+            english: 'Pura vida, thanks. Wow, there’s a lot of traffic on the highway today!',
+            options: [
+              {
+                text: 'Sí, qué presa. No hay problema, vamos tranquilos.',
+                correct: true,
+                explanation: 'Great reply! Acknowledging the "presa" calmly ("vamos tranquilos") fits the relaxed Tico vibe.'
+              },
+              {
+                text: 'Quiero un casado con pollo.',
+                correct: false,
+                explanation: 'That’s ordering lunch ("I want a chicken casado"), not responding to a comment about traffic.'
+              },
+              {
+                text: '¡Qué dicha!',
+                correct: false,
+                explanation: '"¡Qué dicha!" means "What good news!"—you wouldn’t say that about a bad traffic jam.'
+              }
+            ]
+          },
+          {
+            speaker: 'Driver (Carlos)',
+            spanish: 'Ya casi llegamos. ¿Lo dejo frente al portón o en la esquina?',
+            english: 'We’re almost there. Should I drop you off at the gate or on the corner?',
+            options: [
+              {
+                text: 'Aquí frente al portón está bien, ¡muchas gracias!',
+                correct: true,
+                explanation: 'Natural and clear! "Aquí ... está bien" is the go-to phrase for directing your drop-off.'
+              },
+              {
+                text: 'En agua, por favor.',
+                correct: false,
+                explanation: '"En agua" ("with water") is how you order a fruit batido/fresco, not a drop-off spot.'
+              },
+              {
+                text: 'Mucho gusto en conocerlo, mae.',
+                correct: false,
+                explanation: 'Mixing formal "conocerlo" with casual slang "mae" is awkward when saying goodbye to a driver.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd2',
+        icon: '🍽️',
+        title: 'Ordering at a Local Soda',
+        subtitle: 'Casado, fresco & asking for the bill',
+        turns: [
+          {
+            speaker: 'Server (Doña Ana)',
+            spanish: '¡Hola, buenas tardes! ¿Qué le puedo servir hoy?',
+            english: 'Hello, good afternoon! What can I get for you today?',
+            options: [
+              {
+                text: 'Buenas tardes. ¿Me trae un casado con pescado, por favor?',
+                correct: true,
+                explanation: 'Polite, natural, and idiomatic! Greeting back before ordering is always appreciated in Costa Rica.'
+              },
+              {
+                text: 'Siga directo cien metros.',
+                correct: false,
+                explanation: 'That means "Go straight 100 meters"—useful for directions, not ordering lunch.'
+              },
+              {
+                text: 'Con permiso, hay mucha presa.',
+                correct: false,
+                explanation: 'That says "Excuse me, there’s a lot of traffic"—doesn’t answer what you want to eat.'
+              }
+            ]
+          },
+          {
+            speaker: 'Server (Doña Ana)',
+            spanish: 'Con mucho gusto. ¿Y para tomar? Tenemos fresco de cas o mora.',
+            english: 'My pleasure. And to drink? We have cas or blackberry juice.',
+            options: [
+              {
+                text: 'Un fresco de cas en agua, por favor.',
+                correct: true,
+                explanation: 'Perfect! Specifying "en agua" (or "en leche") saves the server a follow-up question.'
+              },
+              {
+                text: 'Aquí está bien, gracias.',
+                correct: false,
+                explanation: 'That’s for telling a driver where to stop, not ordering a drink.'
+              },
+              {
+                text: 'Estoy aprendiendo español.',
+                correct: false,
+                explanation: 'Helpful phrase, but here you can go ahead and order your drink!'
+              }
+            ]
+          },
+          {
+            speaker: 'Server (Doña Ana)',
+            spanish: '¡Buen provecho! ¿Necesita algo más o le traigo la cuenta?',
+            english: 'Enjoy your meal! Do you need anything else or should I bring the check?',
+            options: [
+              {
+                text: 'Todo estuvo tuanis. La cuenta, por favor.',
+                correct: true,
+                explanation: 'Awesome! Dropping a friendly "tuanis" and asking for "la cuenta" is peak everyday Tico Spanish.'
+              },
+              {
+                text: 'No, ahorita voy para la casa.',
+                correct: false,
+                explanation: 'Saying "I’m heading home soon" without asking for the bill leaves the check ambiguous.'
+              },
+              {
+                text: '¿Cómo le va?',
+                correct: false,
+                explanation: 'That asks "How is it going?"—a bit late for an opening greeting.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd3',
+        icon: '🏢',
+        title: 'Condo Gate & Security',
+        subtitle: 'Greeting the guard & confirming entry',
+        turns: [
+          {
+            speaker: 'Security (Don Luis)',
+            spanish: '¡Buenas noches! ¿Viene de visita o vive aquí?',
+            english: 'Good evening! Are you visiting or do you live here?',
+            options: [
+              {
+                text: '¡Buenas! Vivo aquí en el edificio B, pura vida.',
+                correct: true,
+                explanation: 'Warm, clear, and respectful! Building staff love a friendly "pura vida".'
+              },
+              {
+                text: '¿Me lo pone para llevar?',
+                correct: false,
+                explanation: 'That means "Can you pack it to go?"—only for food orders!'
+              },
+              {
+                text: '¿Acepta tarjeta?',
+                correct: false,
+                explanation: 'That asks "Do you take card?"—not relevant at the condo gate.'
+              }
+            ]
+          },
+          {
+            speaker: 'Security (Don Luis)',
+            spanish: 'Ah, claro, ya lo recuerdo. Que descanse.',
+            english: 'Oh right, I remember you. Have a good rest.',
+            options: [
+              {
+                text: 'Muchas gracias, igual para usted. ¡Pura vida!',
+                correct: true,
+                explanation: 'Using "igual para usted" ("same to you") is super polite and natural.'
+              },
+              {
+                text: 'La cuenta, por favor.',
+                correct: false,
+                explanation: 'Wrong context—that’s for paying at a restaurant.'
+              },
+              {
+                text: '¡Buen provecho!',
+                correct: false,
+                explanation: 'Only say "¡Buen provecho!" if Don Luis is actually eating a meal.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd4',
+        icon: '💼',
+        title: 'Small Talk with Coworkers',
+        subtitle: 'Coffee break & polite Spanish',
+        turns: [
+          {
+            speaker: 'Coworker (Sofía)',
+            spanish: '¡Hola! ¿Cómo te está yendo aquí en Costa Rica?',
+            english: 'Hi! How is it going for you here in Costa Rica?',
+            options: [
+              {
+                text: '¡Muy bien, qué tuanis! Todavía estoy aprendiendo español.',
+                correct: true,
+                explanation: 'Friendly, authentic, and sets a great tone for practicing Spanish with your team.'
+              },
+              {
+                text: 'Siga directo cien metros.',
+                correct: false,
+                explanation: 'That’s giving driving directions, not answering about life in Costa Rica.'
+              },
+              {
+                text: 'Un casado sin chile.',
+                correct: false,
+                explanation: 'That’s a lunch order, not small talk!'
+              }
+            ]
+          },
+          {
+            speaker: 'Coworker (Sofía)',
+            spanish: '¡Qué dicha! Si algún día querés practicar o ir por un café, me avisás.',
+            english: 'So glad! If you ever want to practice or grab coffee, let me know.',
+            options: [
+              {
+                text: '¡Con mucho gusto! Gracias, Sofía, te aviso esta semana.',
+                correct: true,
+                explanation: 'Warm and natural—accepts the invite smoothly.'
+              },
+              {
+                text: 'Aquí está bien, gracias.',
+                correct: false,
+                explanation: 'That’s what you tell an Uber driver when you arrive at your destination.'
+              },
+              {
+                text: '¿Acepta tarjeta o solo efectivo?',
+                correct: false,
+                explanation: 'That asks about payment methods—not the right reply to a friendly coffee invite!'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 3. STATE & LOCALSTORAGE PERSISTENCE
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'pura_vida_espanol_state_v1';
+
+    const defaultState = {
+      masteredIds: [],
+      drillScore: 0,
+      streak: 0,
+      lastPracticeDate: null
+    };
+
+    let state = loadState();
+
+    // Runtime UI State
+    let activeTab = 'flashcards';
+    let selectedCategory = 'All';
+    let deck = [...PHRASES];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+
+    let activeDrillIndex = 0;
+    let activeTurnIndex = 0;
+    let drillHistory = [];
+    let drillAnswered = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
+          drillScore: Number.isFinite(parsed.drillScore) ? parsed.drillScore : 0,
+          streak: Number.isFinite(parsed.streak) ? parsed.streak : 0,
+          lastPracticeDate: parsed.lastPracticeDate || null
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors in restricted frames
+      }
+    }
+
+    function touchStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastPracticeDate === today) return;
+
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = yesterdayDate.toISOString().slice(0, 10);
+
+      if (state.lastPracticeDate === yesterday) {
+        state.streak += 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastPracticeDate = today;
+      saveState();
+      renderStats();
+    }
+
+    // ---------------------------------------------------------
+    // 4. WEB SPEECH API (es-CR -> es-MX -> es-ES fallback)
+    // ---------------------------------------------------------
+    let cachedSpanishVoice = null;
+
+    function resolveSpanishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const priorities = ['es-CR', 'es-MX', 'es-US', 'es-419', 'es-ES', 'es'];
+      for (const lang of priorities) {
+        const found = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function updateVoiceStatus() {
+      const el = document.getElementById('voice-status');
+      if (!('speechSynthesis' in window)) {
+        el.textContent = 'Audio: Not supported in this browser';
+        return;
+      }
+      cachedSpanishVoice = resolveSpanishVoice();
+      if (cachedSpanishVoice) {
+        el.textContent = `Audio: ${cachedSpanishVoice.name} (${cachedSpanishVoice.lang})`;
+      } else {
+        el.textContent = 'Audio: Web Speech API (default Spanish)';
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = updateVoiceStatus;
+    }
+
+    function speakSpanish(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.', '🔇');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = cachedSpanishVoice || resolveSpanishVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = 'es-CR';
+        }
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Could not play audio.', '🔇');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. UI HELPERS (Toast, Stats, Tabs)
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function renderStats() {
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-mastered').textContent = state.masteredIds.length;
+      document.getElementById('stat-total').textContent = PHRASES.length;
+      document.getElementById('stat-drill-score').textContent = state.drillScore;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-terra-500', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-jungle-100/70', !isActive);
+        btn.classList.toggle('hover:text-white', !isActive);
+      });
+
+      document.getElementById('view-flashcards').classList.toggle('hidden', tabName !== 'flashcards');
+      document.getElementById('view-drills').classList.toggle('hidden', tabName !== 'drills');
+      document.getElementById('view-phrasebook').classList.toggle('hidden', tabName !== 'phrasebook');
+
+      if (tabName === 'phrasebook') renderPhrasebook();
+    }
+
+    // ---------------------------------------------------------
+    // 6. FLASHCARDS LOGIC
+    // ---------------------------------------------------------
+    function renderCategoryPills() {
+      const container = document.getElementById('fc-categories');
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const active = cat === selectedCategory;
+        const btn = document.createElement('button');
+        btn.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border ${
+          active
+            ? 'bg-jungle-900 text-white border-jungle-900 shadow-sm'
+            : 'bg-white text-jungle-800 border-sand-200 hover:bg-sand-100'
+        }`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          rebuildDeck(false);
+          renderCategoryPills();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function rebuildDeck(shuffle = false) {
+      deck = selectedCategory === 'All'
+        ? [...PHRASES]
+        : PHRASES.filter(p => p.category === selectedCategory);
+
+      if (shuffle) {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      currentCardIndex = 0;
+      setCardFlipped(false);
+      renderFlashcard();
+    }
+
+    function setCardFlipped(flipped) {
+      isFlipped = flipped;
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('rotate-y-180', isFlipped);
+    }
+
+    function renderFlashcard() {
+      if (!deck.length) return;
+      const card = deck[currentCardIndex];
+      const isMastered = state.masteredIds.includes(card.id);
+
+      document.getElementById('fc-category-tag').textContent = card.category;
+      document.getElementById('fc-mastered-badge').classList.toggle('hidden', !isMastered);
+      document.getElementById('fc-spanish').textContent = card.spanish;
+      document.getElementById('fc-phonetic').textContent = `(${card.phonetic})`;
+      document.getElementById('fc-english').textContent = card.english;
+      document.getElementById('fc-literal').textContent = `"${card.literal}"`;
+      document.getElementById('fc-tip').textContent = card.tip;
+
+      // Progress bar for current category
+      const masteredInDeck = deck.filter(p => state.masteredIds.includes(p.id)).length;
+      const pct = Math.round((masteredInDeck / deck.length) * 100);
+      document.getElementById('fc-progress-label').textContent = `${masteredInDeck} of ${deck.length} mastered (${pct}%)`;
+      document.getElementById('fc-card-counter').textContent = `Card ${currentCardIndex + 1} / ${deck.length}`;
+      document.getElementById('fc-progress-bar').style.width = `${pct}%`;
+    }
+
+    function nextCard() {
+      if (!deck.length) return;
+      currentCardIndex = (currentCardIndex + 1) % deck.length;
+      setCardFlipped(false);
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (!deck.length) return;
+      currentCardIndex = (currentCardIndex - 1 + deck.length) % deck.length;
+      setCardFlipped(false);
+      renderFlashcard();
+    }
+
+    // ---------------------------------------------------------
+    // 7. DAILY CONVERSATIONAL DRILLS LOGIC
+    // ---------------------------------------------------------
+    function renderScenarioCards() {
+      const grid = document.getElementById('drill-scenarios-grid');
+      grid.innerHTML = '';
+      DRILLS.forEach((d, idx) => {
+        const active = idx === activeDrillIndex;
+        const btn = document.createElement('button');
+        btn.className = `text-left p-4 rounded-2xl border transition shadow-sm flex flex-col gap-1 ${
+          active
+            ? 'bg-jungle-900 text-white border-jungle-900 ring-2 ring-terra-400/50'
+            : 'bg-white text-jungle-900 border-sand-200 hover:bg-sand-100'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xl">${d.icon}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${active ? 'bg-jungle-800 text-jungle-100' : 'bg-sand-100 text-jungle-700'}">
+              ${d.turns.length} turns
+            </span>
+          </div>
+          <p class="font-display font-bold text-sm mt-1 leading-snug">${d.title}</p>
+          <p class="text-xs ${active ? 'text-jungle-100/80' : 'text-jungle-700/70'}">${d.subtitle}</p>
+        `;
+        btn.addEventListener('click', () => {
+          activeDrillIndex = idx;
+          startDrill();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function startDrill() {
+      activeTurnIndex = 0;
+      drillHistory = [];
+      drillAnswered = false;
+      renderScenarioCards();
+      renderDrillView();
+    }
+
+    function renderDrillView() {
+      const drill = DRILLS[activeDrillIndex];
+      document.getElementById('drill-scene-label').textContent = `Scenario ${activeDrillIndex + 1} · ${drill.icon}`;
+      document.getElementById('drill-scene-title').textContent = drill.title;
+
+      const isComplete = activeTurnIndex >= drill.turns.length;
+      document.getElementById('drill-step-indicator').textContent = isComplete
+        ? 'Completed!'
+        : `Turn ${activeTurnIndex + 1} of ${drill.turns.length}`;
+
+      const transcript = document.getElementById('drill-transcript');
+      transcript.innerHTML = '';
+
+      // Render past history
+      drillHistory.forEach(item => {
+        const bubble = document.createElement('div');
+        if (item.role === 'npc') {
+          bubble.className = 'flex items-start gap-2.5 max-w-xl';
+          bubble.innerHTML = `
+            <div class="w-8 h-8 rounded-full bg-jungle-100 text-jungle-900 flex items-center justify-center text-sm shrink-0 font-bold">
+              ${drill.icon}
+            </div>
+            <div class="bg-white border border-sand-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+              <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="text-[11px] font-bold text-jungle-700 uppercase tracking-wide">${item.speaker}</span>
+                <button type="button" class="text-terra-600 hover:text-terra-500 text-xs font-semibold inline-flex items-center gap-1 speak-inline">
+                  🔊 Listen
+                </button>
+              </div>
+              <p class="font-semibold text-jungle-900 text-sm sm:text-base">${item.spanish}</p>
+              <p class="text-xs text-jungle-700/70 mt-0.5">${item.english}</p>
+            </div>
+          `;
+          bubble.querySelector('.speak-inline').addEventListener('click', () => speakSpanish(item.spanish));
+        } else {
+          bubble.className = 'flex justify-end';
+          bubble.innerHTML = `
+            <div class="bg-jungle-800 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-lg shadow-sm text-sm font-medium">
+              ${item.text}
+            </div>
+          `;
+        }
+        transcript.appendChild(bubble);
+      });
+
+      const optionsList = document.getElementById('drill-options-list');
+      const feedbackEl = document.getElementById('drill-feedback');
+      const nextBtn = document.getElementById('btn-drill-next');
+      optionsList.innerHTML = '';
+      feedbackEl.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      if (isComplete) {
+        const doneBox = document.createElement('div');
+        doneBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-2';
+        doneBox.innerHTML = `
+          <p class="text-2xl">🎉</p>
+          <p class="font-display font-bold text-jungle-900 text-lg">¡Pura vida! Dialogue Complete</p>
+          <p class="text-sm text-jungle-700">You finished <strong>${drill.title}</strong>. Pick another scenario above or restart to practice again.</p>
+        `;
+        optionsList.appendChild(doneBox);
+        transcript.scrollTop = transcript.scrollHeight;
+        return;
+      }
+
+      // Render current NPC prompt if not already last item in history
+      const turn = drill.turns[activeTurnIndex];
+      const alreadyAdded = drillHistory.length > 0 &&
+        drillHistory[drillHistory.length - 1].role === 'npc' &&
+        drillHistory[drillHistory.length - 1].turnIndex === activeTurnIndex;
+
+      if (!alreadyAdded) {
+        const npcBubble = document.createElement('div');
+        npcBubble.className = 'flex items-start gap-2.5 max-w-xl animate-fade-in-up';
+        npcBubble.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-jungle-100 text-jungle-900 flex items-center justify-center text-sm shrink-0 font-bold">
+            ${drill.icon}
+          </div>
+          <div class="bg-white border-2 border-terra-400/50 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-1">
+              <span class="text-[11px] font-bold text-terra-600 uppercase tracking-wide">${turn.speaker}</span>
+              <button type="button" class="text-terra-600 hover:text-terra-500 text-xs font-semibold inline-flex items-center gap-1 speak-inline">
+                🔊 Listen
+              </button>
+            </div>
+            <p class="font-bold text-jungle-900 text-sm sm:text-base">${turn.spanish}</p>
+            <p class="text-xs text-jungle-700/70 mt-0.5">${turn.english}</p>
+          </div>
+        `;
+        npcBubble.querySelector('.speak-inline').addEventListener('click', () => speakSpanish(turn.spanish));
+        transcript.appendChild(npcBubble);
+      }
+
+      transcript.scrollTop = transcript.scrollHeight;
+
+      // Render shuffled options so the right answer isn't always first
+      const shuffledOptions = turn.options
+        .map((opt, i) => ({ ...opt, originalIdx: i }))
+        .sort(() => Math.random() - 0.5);
+
+      drillAnswered = false;
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3 rounded-xl border border-sand-200 bg-sand-50/70 hover:bg-jungle-50 hover:border-jungle-600/40 text-sm font-medium text-jungle-900 transition flex items-center justify-between gap-3';
+        btn.innerHTML = `<span>${opt.text}</span>`;
+        btn.addEventListener('click', () => {
+          if (drillAnswered) return;
+          drillAnswered = true;
+          touchStreak();
+
+          // Visual feedback on options
+          Array.from(optionsList.children).forEach(b => {
+            b.disabled = true;
+            b.classList.add('opacity-75', 'cursor-default');
+          });
+
+          if (opt.correct) {
+            btn.classList.remove('bg-sand-50/70', 'border-sand-200', 'opacity-75');
+            btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+            state.drillScore += 10;
+            saveState();
+            renderStats();
+            feedbackEl.className = 'rounded-2xl p-4 text-sm leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-950 animate-fade-in-up';
+            feedbackEl.innerHTML = `<strong class="font-bold">✅ ¡Excelente! (+10 pts)</strong><br/>${opt.explanation}`;
+            speakSpanish(opt.text);
+          } else {
+            btn.classList.remove('bg-sand-50/70', 'border-sand-200', 'opacity-75');
+            btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-950');
+            feedbackEl.className = 'rounded-2xl p-4 text-sm leading-relaxed border bg-rose-50 border-rose-200 text-rose-950 animate-fade-in-up';
+            const correctOpt = turn.options.find(o => o.correct);
+            feedbackEl.innerHTML = `<strong class="font-bold">❌ Not quite:</strong> ${opt.explanation}<br/><span class="block mt-1.5 text-jungle-900"><strong>Best reply:</strong> "${correctOpt.text}"</span>`;
+          }
+
+          feedbackEl.classList.remove('hidden');
+
+          // Append chosen turn to history
+          drillHistory.push({
+            role: 'npc',
+            turnIndex: activeTurnIndex,
+            speaker: turn.speaker,
+            spanish: turn.spanish,
+            english: turn.english
+          });
+          drillHistory.push({
+            role: 'user',
+            text: opt.correct ? opt.text : turn.options.find(o => o.correct).text
+          });
+
+          nextBtn.textContent = activeTurnIndex + 1 >= drill.turns.length
+            ? 'Finish Scenario 🎉'
+            : 'Continue Dialogue →';
+          nextBtn.classList.remove('hidden');
+        });
+        optionsList.appendChild(btn);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 8. QUICK REFERENCE PHRASEBOOK LOGIC
+    // ---------------------------------------------------------
+    function initPhrasebookCategories() {
+      const select = document.getElementById('pb-category');
+      select.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat === 'All' ? 'All Categories' : cat;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderPhrasebook() {
+      const q = document.getElementById('pb-search').value.trim().toLowerCase();
+      const cat = document.getElementById('pb-category').value;
+
+      const filtered = PHRASES.filter(p => {
+        const matchesCat = cat === 'All' || p.category === cat;
+        const matchesQ = !q ||
+          p.spanish.toLowerCase().includes(q) ||
+          p.english.toLowerCase().includes(q) ||
+          p.tip.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q);
+        return matchesCat && matchesQ;
+      });
+
+      const tbody = document.getElementById('pb-tbody');
+      const empty = document.getElementById('pb-empty');
+      tbody.innerHTML = '';
+
+      if (!filtered.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(p => {
+        const mastered = state.masteredIds.includes(p.id);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-sand-50/90 transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 sm:px-5 text-center">
+            <button type="button" class="pb-audio-btn w-9 h-9 rounded-full bg-terra-100 text-terra-600 hover:bg-terra-500 hover:text-white inline-flex items-center justify-center transition" title="Listen to pronunciation" aria-label="Listen to ${p.spanish}">
+              🔊
+            </button>
+          </td>
+          <td class="py-3.5 px-4 sm:px-5">
+            <p class="font-bold text-jungle-900">${p.spanish}</p>
+            <p class="text-xs text-jungle-700/65 italic">${p.phonetic}</p>
+          </td>
+          <td class="py-3.5 px-4 sm:px-5">
+            <p class="font-medium text-jungle-900">${p.english}</p>
+            <p class="text-xs text-jungle-700/70 mt-0.5 line-clamp-2">${p.tip}</p>
+          </td>
+          <td class="py-3.5 px-4 sm:px-5 hidden md:table-cell">
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-jungle-100 text-jungle-800 whitespace-nowrap">${p.category}</span>
+          </td>
+          <td class="py-3.5 px-4 sm:px-5 text-center">
+            <button type="button" class="pb-toggle-mastered px-2.5 py-1 rounded-full text-xs font-bold transition ${
+              mastered
+                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                : 'bg-sand-100 text-jungle-700 hover:bg-sand-200'
+            }">
+              ${mastered ? '✓ Mastered' : 'Learning'}
+            </button>
+          </td>
+        `;
+        tr.querySelector('.pb-audio-btn').addEventListener('click', () => speakSpanish(p.spanish));
+        tr.querySelector('.pb-toggle-mastered').addEventListener('click', () => {
+          touchStreak();
+          if (state.masteredIds.includes(p.id)) {
+            state.masteredIds = state.masteredIds.filter(id => id !== p.id);
+          } else {
+            state.masteredIds.push(p.id);
+          }
+          saveState();
+          renderStats();
+          renderPhrasebook();
+          renderFlashcard();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 9. EVENT LISTENERS & INIT
+    // ---------------------------------------------------------
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Flashcard flip & audio buttons (stopPropagation so audio doesn't flip card)
+    const flashcardEl = document.getElementById('flashcard-inner');
+    flashcardEl.addEventListener('click', () => setCardFlipped(!isFlipped));
+    flashcardEl.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        setCardFlipped(!isFlipped);
+      }
+    });
+
+    document.getElementById('fc-audio-front').addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakSpanish(deck[currentCardIndex].spanish);
+    });
+    document.getElementById('fc-audio-back').addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakSpanish(deck[currentCardIndex].spanish);
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', prevCard);
+    document.getElementById('btn-next').addEventListener('click', nextCard);
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      rebuildDeck(true);
+      showToast('Deck shuffled!', '🔀');
+    });
+
+    document.getElementById('btn-reset-deck').addEventListener('click', () => {
+      state.masteredIds = [];
+      saveState();
+      renderStats();
+      renderFlashcard();
+      showToast('Progress reset for all flashcards.', '↺');
+    });
+
+    document.getElementById('btn-got-it').addEventListener('click', () => {
+      touchStreak();
+      const card = deck[currentCardIndex];
+      if (!state.masteredIds.includes(card.id)) {
+        state.masteredIds.push(card.id);
+        saveState();
+        renderStats();
+        showToast('¡Qué tuanis! Marked as mastered.', '✅');
+      }
+      nextCard();
+    });
+
+    document.getElementById('btn-learning').addEventListener('click', () => {
+      touchStreak();
+      const card = deck[currentCardIndex];
+      state.masteredIds = state.masteredIds.filter(id => id !== card.id);
+      saveState();
+      renderStats();
+      showToast('Kept in your learning queue.', '↺');
+      nextCard();
+    });
+
+    // Keyboard shortcuts when on Flashcards tab
+    document.addEventListener('keydown', (e) => {
+      if (activeTab !== 'flashcards') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'ArrowRight') nextCard();
+      if (e.code === 'ArrowLeft') prevCard();
+    });
+
+    // Drill controls
+    document.getElementById('btn-drill-next').addEventListener('click', () => {
+      activeTurnIndex += 1;
+      renderDrillView();
+    });
+    document.getElementById('btn-restart-drill').addEventListener('click', startDrill);
+
+    // Phrasebook filters
+    document.getElementById('pb-search').addEventListener('input', renderPhrasebook);
+    document.getElementById('pb-category').addEventListener('change', renderPhrasebook);
+
+    // Boot application
+    renderStats();
+    renderCategoryPills();
+    rebuildDeck(false);
+    initPhrasebookCategories();
+    startDrill();
+    switchTab('flashcards');
+    updateVoiceStatus();
+  </script>
+</body>
+</html>
